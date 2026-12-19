@@ -1,8 +1,8 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { prisma } from "@/app/lib/prisma";
 import { formatRupiah, gambarLapangan } from "@/app/lib/lapangan";
 
-export const dynamic = "force-dynamic";
 export const metadata = { title: "Cari Lapangan | Courtly" };
 
 type SearchParams = Promise<{ q?: string; jenis?: string; urut?: string }>;
@@ -13,14 +13,40 @@ const URUTAN = {
   termahal: { hargaPerJam: "desc" },
 } as const;
 
-export default async function KatalogLapanganPage({
+const inputClass =
+  "rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-lime-500 focus:ring-2 focus:ring-lime-100";
+
+export default function KatalogLapanganPage({
   searchParams,
 }: {
   searchParams: SearchParams;
 }) {
+  return (
+    <main className="mx-auto max-w-7xl px-6 py-12">
+      <p className="text-sm font-bold uppercase tracking-widest text-lime-600">
+        Katalog
+      </p>
+      <h1 className="mt-2 text-4xl font-bold">Cari Lapangan</h1>
+      <p className="mt-2 text-gray-600">
+        Temukan lapangan olahraga yang cocok untuk jadwal mainmu.
+      </p>
+
+      <Suspense
+        fallback={
+          <div className="mt-8 h-20 animate-pulse rounded-2xl bg-gray-100" />
+        }
+      >
+        <HasilKatalog searchParams={searchParams} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function HasilKatalog({ searchParams }: { searchParams: SearchParams }) {
   const { q = "", jenis = "", urut = "terbaru" } = await searchParams;
   const keyword = q.trim();
   const jenisId = Number(jenis);
+  const jenisValid = Number.isInteger(jenisId) && jenisId > 0;
   const urutKey = urut in URUTAN ? (urut as keyof typeof URUTAN) : "terbaru";
 
   const [daftarJenis, lapangan] = await Promise.all([
@@ -28,9 +54,7 @@ export default async function KatalogLapanganPage({
     prisma.lapangan.findMany({
       where: {
         statusAktif: true,
-        ...(Number.isInteger(jenisId) && jenisId > 0
-          ? { jenisLapanganId: jenisId }
-          : {}),
+        ...(jenisValid ? { jenisLapanganId: jenisId } : {}),
         ...(keyword
           ? {
               OR: [
@@ -45,19 +69,8 @@ export default async function KatalogLapanganPage({
     }),
   ]);
 
-  const inputClass =
-    "rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-lime-500 focus:ring-2 focus:ring-lime-100";
-
   return (
-    <main className="mx-auto max-w-7xl px-6 py-12">
-      <p className="text-sm font-bold uppercase tracking-widest text-lime-600">
-        Katalog
-      </p>
-      <h1 className="mt-2 text-4xl font-bold">Cari Lapangan</h1>
-      <p className="mt-2 text-gray-600">
-        Temukan lapangan olahraga yang cocok untuk jadwal mainmu.
-      </p>
-
+    <>
       <form
         method="get"
         className="mt-8 grid gap-3 rounded-2xl bg-white p-4 shadow-sm md:grid-cols-[1fr_200px_200px_auto]"
@@ -71,7 +84,7 @@ export default async function KatalogLapanganPage({
         />
         <select
           name="jenis"
-          defaultValue={Number.isInteger(jenisId) && jenisId > 0 ? jenis : ""}
+          defaultValue={jenisValid ? jenis : ""}
           className={inputClass}
         >
           <option value="">Semua olahraga</option>
@@ -145,6 +158,6 @@ export default async function KatalogLapanganPage({
           ))}
         </div>
       )}
-    </main>
+    </>
   );
 }
