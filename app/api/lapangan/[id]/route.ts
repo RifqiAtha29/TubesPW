@@ -48,7 +48,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
 
     const hasFasilitasIds = Array.isArray(body?.fasilitasIds);
     const fasilitasIds: number[] = hasFasilitasIds
-      ? [...new Set(body.fasilitasIds.map(Number).filter((n: number) => Number.isInteger(n) && n > 0))]
+      ? [...new Set<number>(body.fasilitasIds.map((n: unknown) => Number(n)).filter((n: number): n is number => Number.isInteger(n) && n > 0))]
       : [];
 
     const updated = await prisma.lapangan.update({

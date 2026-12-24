@@ -40,7 +40,7 @@ export async function POST(req: Request) {
     if (error || !data) return NextResponse.json({ error }, { status: 400 });
 
     const fasilitasIds: number[] = Array.isArray(body?.fasilitasIds)
-      ? [...new Set(body.fasilitasIds.map(Number).filter((n: number) => Number.isInteger(n) && n > 0))]
+      ? [...new Set<number>(body.fasilitasIds.map((n: unknown) => Number(n)).filter((n: number): n is number => Number.isInteger(n) && n > 0))]
       : [];
 
     const created = await prisma.lapangan.create({
