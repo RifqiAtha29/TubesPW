@@ -1,96 +1,57 @@
-"use client";
-
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { authClient } from "@/app/lib/auth-client";
+import { auth } from "@/app/lib/auth";
+import { prisma } from "@/app/lib/prisma";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
-type Booking = {
-  id: number;
-  mulai: string;
-  selesai: string;
-  totalHarga: string;
-  status: "PENDING" | "CONFIRMED" | "CANCELLED" | "COMPLETED";
-  user: {
-    name: string;
-    email: string;
-  };
-  lapangan: {
-    nama: string;
-    jenisLapangan: {
-      nama: string;
-    };
-  };
-};
+export default async function AdminBookingPage() {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
 
-export default function AdminBookingPage() {
-  const { data: session, isPending } = authClient.useSession();
-
-  const [bookings, setBookings] = useState<Booking[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (isPending) return;
-
-    if (!session?.user || session.user.role !== "ADMIN") {
-      window.location.href = "/";
-      return;
-    }
-
-    async function fetchBookings() {
-      try {
-        const response = await fetch("/api/admin/booking");
-        const result = await response.json();
-
-        if (!response.ok) {
-          throw new Error(result.message || "Gagal mengambil data booking.");
-        }
-
-        setBookings(result.data);
-      } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Terjadi kesalahan."
-        );
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchBookings();
-  }, [session, isPending]);
-
-  if (isPending || loading) {
-    return (
-      <div className="min-h-screen bg-gray-100 p-8 text-gray-700">
-        Memuat data booking...
-      </div>
-    );
+  if (!session?.user) {
+    redirect("/login");
   }
 
-  if (error) {
-    return (
-      <div className="min-h-screen bg-gray-100 p-8 font-medium text-red-700">
-        {error}
-      </div>
-    );
+  if (session.user.role !== "ADMIN") {
+    redirect("/");
   }
 
-  function formatTanggal(tanggal: string) {
-    return new Date(tanggal).toLocaleString("id-ID", {
+  const bookings = await prisma.booking.findMany({
+    include: {
+      user: {
+        select: {
+          name: true,
+          email: true,
+        },
+      },
+      lapangan: {
+        include: {
+          jenisLapangan: true,
+        },
+      },
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
+
+  function formatTanggal(tanggal: Date) {
+    return new Intl.DateTimeFormat("id-ID", {
       dateStyle: "medium",
       timeStyle: "short",
-    });
+    }).format(tanggal);
   }
 
-  function formatHarga(harga: string) {
-    return Number(harga).toLocaleString("id-ID", {
+  function formatHarga(harga: number) {
+    return new Intl.NumberFormat("id-ID", {
       style: "currency",
       currency: "IDR",
       maximumFractionDigits: 0,
-    });
+    }).format(harga);
   }
 
-  function warnaStatus(status: Booking["status"]) {
+  function warnaStatus(status: string) {
     switch (status) {
       case "PENDING":
         return "bg-yellow-100 text-yellow-800";
@@ -108,7 +69,6 @@ export default function AdminBookingPage() {
   return (
     <main className="min-h-screen bg-gray-100 p-6 text-gray-900 md:p-8">
       <div className="mx-auto max-w-7xl">
-        {/* Tombol Kembali */}
         <Link
           href="/admin"
           className="inline-block rounded-xl bg-green-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-green-800"
@@ -116,7 +76,6 @@ export default function AdminBookingPage() {
           ← Kembali ke Dashboard
         </Link>
 
-        {/* Header */}
         <div className="mb-8 mt-6">
           <h1 className="text-3xl font-bold text-gray-950">
             Daftar Booking
@@ -127,7 +86,6 @@ export default function AdminBookingPage() {
           </p>
         </div>
 
-        {/* Tabel Booking */}
         <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
           <div className="border-b border-gray-100 p-6">
             <h2 className="text-lg font-bold text-gray-950">
@@ -181,7 +139,7 @@ export default function AdminBookingPage() {
                     </td>
 
                     <td className="p-4 font-medium">
-                      {formatHarga(booking.totalHarga)}
+                      {formatHarga(Number(booking.totalHarga))}
                     </td>
 
                     <td className="p-4">

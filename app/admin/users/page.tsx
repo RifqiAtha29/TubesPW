@@ -1,76 +1,46 @@
-"use client";
+import Link from "next/link";
+import { auth } from "@/app/lib/auth";
+import { prisma } from "@/app/lib/prisma";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
-import { authClient } from "@/app/lib/auth-client";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+export default async function AdminUsersPage() {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
 
-type User = {
-  id: string;
-  name: string;
-  email: string;
-  role: string;
-  createdAt: string;
-};
-
-export default function AdminUsersPage() {
-  const router = useRouter();
-  const { data: session, isPending } = authClient.useSession();
-
-  const [users, setUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (!isPending) {
-      if (!session?.user) {
-        router.replace("/login");
-      } else if (session.user.role !== "ADMIN") {
-        router.replace("/");
-      }
-    }
-  }, [session, isPending, router]);
-
-  useEffect(() => {
-    if (!isPending && session?.user?.role === "ADMIN") {
-      async function fetchUsers() {
-        try {
-          const response = await fetch("/api/admin/users");
-          const result = await response.json();
-
-          if (response.ok) {
-            setUsers(result.data);
-          }
-        } catch (error) {
-          console.error("Gagal mengambil data pengguna:", error);
-        } finally {
-          setLoading(false);
-        }
-      }
-
-      fetchUsers();
-    }
-  }, [session, isPending]);
-
-  if (isPending || !session?.user || session.user.role !== "ADMIN") {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-100 text-gray-700">
-        Memeriksa akses...
-      </div>
-    );
+  if (!session?.user) {
+    redirect("/login");
   }
+
+  if (session.user.role !== "ADMIN") {
+    redirect("/");
+  }
+
+  const users = await prisma.user.findMany({
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      createdAt: true,
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
 
   return (
     <main className="min-h-screen bg-gray-100 p-6 text-gray-900 md:p-8">
       <div className="mx-auto max-w-7xl">
-        {/* Tombol Kembali */}
-        <button
-          onClick={() => router.push("/admin")}
-          className="mb-6 rounded-xl bg-green-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-green-800"
+        <Link
+          href="/admin"
+          className="inline-block rounded-xl bg-green-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-green-800"
         >
           ← Kembali ke Dashboard
-        </button>
+        </Link>
 
-        {/* Header */}
-        <div className="mb-8">
+        <div className="mb-8 mt-6">
           <h1 className="text-3xl font-bold text-gray-950">
             Manajemen Pengguna
           </h1>
@@ -79,7 +49,6 @@ export default function AdminUsersPage() {
           </p>
         </div>
 
-        {/* Tabel Pengguna */}
         <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
           <div className="border-b border-gray-100 p-6">
             <h2 className="text-lg font-bold text-gray-950">
@@ -87,11 +56,7 @@ export default function AdminUsersPage() {
             </h2>
           </div>
 
-          {loading ? (
-            <p className="p-6 text-gray-500">
-              Memuat data pengguna...
-            </p>
-          ) : users.length === 0 ? (
+          {users.length === 0 ? (
             <p className="p-6 text-gray-500">
               Belum ada pengguna terdaftar.
             </p>
