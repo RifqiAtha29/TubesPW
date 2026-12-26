@@ -46,6 +46,15 @@ export default function Navbar() {
                 Halo, {session.user.name}
               </span>
 
+              {session.user.role === "ADMIN" && (
+                <Link
+                  href="/admin"
+                  className="rounded-xl bg-lime-400 px-4 py-2.5 text-sm font-bold text-[#14231d] transition hover:bg-lime-500"
+                >
+                  Dashboard Admin
+                </Link>
+              )}
+
               <button
                 onClick={handleLogout}
                 className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
