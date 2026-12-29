@@ -7,7 +7,7 @@ if (!connectionString) throw new Error("DATABASE_URL belum dikonfigurasi");
 
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
 
-const JENIS = ["Futsal", "Badminton", "Basket"];
+const JENIS = ["Futsal", "Badminton", "Basket", "Voli", "Tenis"];
 const FASILITAS = ["Parkir", "Toilet", "Kantin", "Mushola", "Ruang Ganti", "Wi-Fi"];
 
 const LAPANGAN = [
@@ -91,6 +91,51 @@ const LAPANGAN = [
     deskripsi:
       "Cimahi Streetball Park adalah lapangan basket outdoor bergaya streetball dengan dua ring dan area bermain yang luas. Suasananya akrab dan ramai, favorit komunitas basket lokal untuk bermain pickup game di sore dan malam hari. Lampu sorot di sekeliling lapangan membuat permainan malam tetap nyaman. Ada tempat duduk di pinggir lapangan, toilet, dan mushola kecil.",
     fasilitas: ["Parkir", "Toilet", "Mushola"],
+  },
+  {
+    nama: "Sabuga Volley Court",
+    jenis: "Voli",
+    lokasi: "Bandung, Jawa Barat",
+    harga: 110000,
+    deskripsi:
+      "Sabuga Volley Court menyediakan lapangan bola voli indoor dengan lantai parket yang meredam benturan, nyaman untuk smash, blok, maupun menyelamatkan bola dengan meluncur. Tiang net bisa diatur tingginya sehingga bisa dipakai untuk permainan putra, putri, maupun campuran. Langit-langitnya tinggi dan pencahayaannya merata, cocok untuk latihan klub, pertandingan antar angkatan, atau turnamen kecil. Tersedia ruang ganti, toilet, area parkir, dan kantin di sisi gedung.",
+    fasilitas: ["Parkir", "Toilet", "Ruang Ganti", "Kantin"],
+  },
+  {
+    nama: "Pantai Voli Ciputat",
+    jenis: "Voli",
+    lokasi: "Tangerang Selatan, Banten",
+    harga: 85000,
+    deskripsi:
+      "Pantai Voli Ciputat adalah lapangan voli pasir bergaya pantai yang cocok untuk bermain santai maupun latihan fisik karena pasir membuat setiap lompatan dan gerakan lebih menantang. Pasirnya diayak dan diratakan secara rutin agar bersih dari benda tajam. Suasananya ramai dan akrab, favorit komunitas untuk bermain berempat atau berenam di sore hari. Disediakan area parkir, toilet, dan mushola kecil di dekat lapangan.",
+    fasilitas: ["Parkir", "Toilet", "Mushola"],
+  },
+  {
+    nama: "Cibubur Volley Hall",
+    jenis: "Voli",
+    lokasi: "Jakarta Timur, DKI Jakarta",
+    harga: 95000,
+    deskripsi:
+      "Cibubur Volley Hall memiliki dua lapangan voli indoor berlantai vinyl dengan sirkulasi udara yang baik dan pencahayaan tidak menyilaukan. Cocok untuk latihan klub, turnamen antar RW, maupun bermain santai bersama teman kantor di akhir pekan. Tersedia bola dan net cadangan yang bisa dipinjam, serta tribun kecil bagi penonton. Ada kantin, toilet, mushola, dan area parkir yang luas.",
+    fasilitas: ["Parkir", "Toilet", "Mushola", "Kantin"],
+  },
+  {
+    nama: "Bandung Tennis Club",
+    jenis: "Tenis",
+    lokasi: "Bandung, Jawa Barat",
+    harga: 200000,
+    deskripsi:
+      "Bandung Tennis Club memiliki lapangan tenis hard court berstandar dengan permukaan rata dan pantulan bola yang konsisten, sehingga cocok untuk latihan teknik maupun pertandingan tunggal dan ganda. Garis lapangan jelas, net terawat, dan pagar pengaman mengelilingi seluruh area. Tersedia ruang ganti, toilet, area parkir yang luas, dan kantin yang menjual minuman dingin untuk melepas lelah. Cocok untuk pemain pemula yang ingin belajar maupun pemain berpengalaman yang mencari lapangan tenang.",
+    fasilitas: ["Parkir", "Toilet", "Ruang Ganti", "Kantin", "Wi-Fi"],
+  },
+  {
+    nama: "Cikini Clay Tennis",
+    jenis: "Tenis",
+    lokasi: "Jakarta Pusat, DKI Jakarta",
+    harga: 180000,
+    deskripsi:
+      "Cikini Clay Tennis menawarkan lapangan tenis tanah liat yang lebih lembut di sendi dan memberi permainan yang lebih lambat, sehingga reli menjadi lebih panjang dan seru. Perawatan permukaan dilakukan setiap hari, mulai dari penyiraman, penyapuan, hingga penggarisan ulang. Lokasinya strategis di pusat kota sehingga mudah dicapai dari kantor maupun kampus. Ada kantin, toilet, dan area parkir bagi pemain dan penonton.",
+    fasilitas: ["Parkir", "Toilet", "Kantin"],
   },
 ];
 
