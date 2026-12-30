@@ -13,6 +13,18 @@ export async function GET(req: Request) {
     const jenisIdParam = searchParams.get("jenisLapanganId");
     const aktifParam = searchParams.get("statusAktif");
     const searchParam = searchParams.get("search")?.trim();
+    const pageParam = searchParams.get("page");
+    const limitParam = searchParams.get("limit");
+
+    const page = pageParam ? Number(pageParam) : 1;
+    const limit = limitParam ? Number(limitParam) : 10;
+
+    if (!Number.isInteger(page) || page <= 0) {
+      return NextResponse.json({ error: "Parameter page tidak valid." }, { status: 400 });
+    }
+    if (!Number.isInteger(limit) || limit <= 0 || limit > 50) {
+      return NextResponse.json({ error: "Parameter limit harus antara 1 sampai 50." }, { status: 400 });
+    }
 
     const where: {
       jenisLapanganId?: number;
@@ -39,13 +51,28 @@ export async function GET(req: Request) {
       ];
     }
 
-    const data = await prisma.lapangan.findMany({
-      where,
-      orderBy: { id: "desc" },
-      include: lapanganInclude,
-    });
+    const skip = (page - 1) * limit;
 
-    return NextResponse.json({ data });
+    const [total, data] = await prisma.$transaction([
+      prisma.lapangan.count({ where }),
+      prisma.lapangan.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { id: "desc" },
+        include: lapanganInclude,
+      }),
+    ]);
+
+    return NextResponse.json({
+      data,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.max(1, Math.ceil(total / limit)),
+      },
+    });
   } catch (error) {
     console.error("GET /api/lapangan error:", error);
     return NextResponse.json({ error: "Gagal mengambil data lapangan." }, { status: 500 });
