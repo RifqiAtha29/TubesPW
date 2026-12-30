@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+﻿import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/prisma";
 import { validateLapangan } from "@/app/lib/validators/lapangan";
 
@@ -12,7 +12,13 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const jenisIdParam = searchParams.get("jenisLapanganId");
     const aktifParam = searchParams.get("statusAktif");
-    const where: { jenisLapanganId?: number; statusAktif?: boolean } = {};
+    const searchParam = searchParams.get("search")?.trim();
+
+    const where: {
+      jenisLapanganId?: number;
+      statusAktif?: boolean;
+      OR?: Array<{ nama?: { contains: string; mode: "insensitive" }; lokasi?: { contains: string; mode: "insensitive" } }>;
+    } = {};
 
     if (jenisIdParam !== null) {
       const jenisId = Number(jenisIdParam);
@@ -21,11 +27,24 @@ export async function GET(req: Request) {
       }
       where.jenisLapanganId = jenisId;
     }
+
     if (aktifParam === "true" || aktifParam === "false") {
       where.statusAktif = aktifParam === "true";
     }
 
-    const data = await prisma.lapangan.findMany({ where, orderBy: { id: "desc" }, include: lapanganInclude });
+    if (searchParam) {
+      where.OR = [
+        { nama: { contains: searchParam, mode: "insensitive" } },
+        { lokasi: { contains: searchParam, mode: "insensitive" } },
+      ];
+    }
+
+    const data = await prisma.lapangan.findMany({
+      where,
+      orderBy: { id: "desc" },
+      include: lapanganInclude,
+    });
+
     return NextResponse.json({ data });
   } catch (error) {
     console.error("GET /api/lapangan error:", error);
