@@ -1,6 +1,7 @@
 ﻿import { NextResponse } from "next/server";
 import { prisma } from "@/app/lib/prisma";
 import { validateLapangan } from "@/app/lib/validators/lapangan";
+import { handlePrismaError } from "@/app/lib/api-error";
 
 const lapanganInclude = {
   jenisLapangan: true,
@@ -103,9 +104,7 @@ export async function POST(req: Request) {
     });
     return NextResponse.json({ data: created }, { status: 201 });
   } catch (error: unknown) {
-    const code = (error as { code?: string })?.code;
-    if (code === "P2003") return NextResponse.json({ error: "jenisLapanganId atau fasilitasId tidak ditemukan." }, { status: 400 });
-    console.error("POST /api/lapangan error:", error);
-    return NextResponse.json({ error: "Gagal menambah lapangan." }, { status: 500 });
+    return handlePrismaError(error, "Gagal menambah lapangan.");
   }
 }
+
